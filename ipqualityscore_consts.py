@@ -46,7 +46,9 @@ ACTION_ID_DARK_WEB_LEAK = "darkwebleak"
 
 # Constants relating to '_get_error_message_from_exception'
 ERROR_CODE_MESSAGE = "Error code unavailable"
-ERROR_MESSAGE_UNAVAILABLE = "Error message unavailable. Please check the asset configuration and|or action parameters"
+ERROR_MESSAGE_UNAVAILABLE = (
+    "Error message unavailable. Please check the asset configuration and|or action parameters"
+)
 PARSE_ERROR_MESSAGE = "Unable to parse the error message. Please check the asset configuration and|or action parameters"
 
 # Constants relating to '_validate_integer'

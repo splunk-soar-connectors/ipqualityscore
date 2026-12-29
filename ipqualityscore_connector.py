@@ -89,7 +89,9 @@ class IpqualityscoreConnector(BaseConnector):
             try:
                 if not float(parameter).is_integer():
                     return (
-                        action_result.set_status(phantom.APP_ERROR, VALID_INTEGER_MESSAGE.format(key)),
+                        action_result.set_status(
+                            phantom.APP_ERROR, VALID_INTEGER_MESSAGE.format(key)
+                        ),
                         None,
                     )
 
@@ -102,7 +104,9 @@ class IpqualityscoreConnector(BaseConnector):
 
             if parameter < 0:
                 return (
-                    action_result.set_status(phantom.APP_ERROR, NON_NEGATIVE_INTEGER_MESSAGE.format(key)),
+                    action_result.set_status(
+                        phantom.APP_ERROR, NON_NEGATIVE_INTEGER_MESSAGE.format(key)
+                    ),
                     None,
                 )
 
@@ -120,7 +124,8 @@ class IpqualityscoreConnector(BaseConnector):
     def test_asset_connectivity(self):
         self.save_progress(IPQUALITYSCORE_MESSAGE_CONNECTIVITY)
         try:
-            response = requests.get(IPQUALITYSCORE_API_TEST, headers=self._get_auth_headers())  # nosemgrep
+            # nosemgrep: python.requests.best-practice.use-timeout.use-timeout
+            response = requests.get(IPQUALITYSCORE_API_TEST, headers=self._get_auth_headers())
             # python.requests.best-practice.use-timeout.use-timeout
         except Exception as e:
             err = self._get_error_message_from_exception(e)
@@ -160,7 +165,9 @@ class IpqualityscoreConnector(BaseConnector):
 
     def create_req_url(self, urltype, param):
         if urltype == "url":
-            req_url = IPQUALITYSCORE_API_URL_CHECKER.format(url=urllib.parse.quote_plus(param["url"]))
+            req_url = IPQUALITYSCORE_API_URL_CHECKER.format(
+                url=urllib.parse.quote_plus(param["url"])
+            )
         elif urltype == "ip":
             req_url = IPQUALITYSCORE_API_IP_REPUTATION.format(ip=param["ip"])
         elif urltype == "email":
@@ -219,7 +226,9 @@ class IpqualityscoreConnector(BaseConnector):
         action_result.add_debug_data({"response_text": query_res.text if query_res else ""})
         self.debug_print(f"status_code {query_res.status_code}")
         if query_res.status_code == 509:
-            return action_result.set_status(phantom.APP_ERROR, IPQUALITYSCORE_SERVER_ERROR_RATE_LIMIT)
+            return action_result.set_status(
+                phantom.APP_ERROR, IPQUALITYSCORE_SERVER_ERROR_RATE_LIMIT
+            )
         if query_res.status_code != 200:
             return action_result.set_status(
                 phantom.APP_ERROR,
@@ -230,7 +239,9 @@ class IpqualityscoreConnector(BaseConnector):
         except Exception as e:
             err = self._get_error_message_from_exception(e)
             self.debug_print(f"Response from server is not a valid JSON {err}")
-            return action_result.set_status(phantom.APP_ERROR, "Response from server is not a valid JSON")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Response from server is not a valid JSON"
+            )
 
         if "status_code" in result:
             if result["status_code"] == 200:
@@ -240,7 +251,9 @@ class IpqualityscoreConnector(BaseConnector):
                 status = result["message"]
                 action_result.append_to_message("URL is unreachable")
         else:
-            return action_result.set_status(phantom.APP_ERROR, IPQUALITYSCORE_ERROR_MESSAGE_OBJECT_QUERIED)
+            return action_result.set_status(
+                phantom.APP_ERROR, IPQUALITYSCORE_ERROR_MESSAGE_OBJECT_QUERIED
+            )
 
         try:
             status_summary = {}
@@ -294,7 +307,9 @@ class IpqualityscoreConnector(BaseConnector):
         action_result.add_debug_data({"response_text": query_res.text if query_res else ""})
         self.debug_print(f"status_code {query_res.status_code}")
         if query_res.status_code == 509:
-            return action_result.set_status(phantom.APP_ERROR, IPQUALITYSCORE_SERVER_ERROR_RATE_LIMIT)
+            return action_result.set_status(
+                phantom.APP_ERROR, IPQUALITYSCORE_SERVER_ERROR_RATE_LIMIT
+            )
         if query_res.status_code != 200:
             return action_result.set_status(
                 phantom.APP_ERROR,
@@ -305,13 +320,17 @@ class IpqualityscoreConnector(BaseConnector):
         except Exception as e:
             err = self._get_error_message_from_exception(e)
             self.debug_print(f"Response from server is not a valid JSON {err}")
-            return action_result.set_status(phantom.APP_ERROR, "Response from server is not a valid JSON")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Response from server is not a valid JSON"
+            )
 
         if result.get("success"):
             status = result["message"]
             action_result.append_to_message(IPQUALITYSCORE_SERVICE_SUCCESS_MESSAGE)
         else:
-            return action_result.set_status(phantom.APP_ERROR, IPQUALITYSCORE_ERROR_MESSAGE_OBJECT_QUERIED)
+            return action_result.set_status(
+                phantom.APP_ERROR, IPQUALITYSCORE_ERROR_MESSAGE_OBJECT_QUERIED
+            )
 
         try:
             status_summary = {}
@@ -344,7 +363,9 @@ class IpqualityscoreConnector(BaseConnector):
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        ret_val, _ = self._validate_integer(action_result, param.get("abuse_strictness"), ABUSE_STRICTNESS_KEY)
+        ret_val, _ = self._validate_integer(
+            action_result, param.get("abuse_strictness"), ABUSE_STRICTNESS_KEY
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -365,7 +386,9 @@ class IpqualityscoreConnector(BaseConnector):
         action_result.add_debug_data({"response_text": query_res.text if query_res else ""})
         self.debug_print(f"status_code {query_res.status_code}")
         if query_res.status_code == 509:
-            return action_result.set_status(phantom.APP_ERROR, IPQUALITYSCORE_SERVER_ERROR_RATE_LIMIT)
+            return action_result.set_status(
+                phantom.APP_ERROR, IPQUALITYSCORE_SERVER_ERROR_RATE_LIMIT
+            )
         if query_res.status_code != 200:
             return action_result.set_status(
                 phantom.APP_ERROR,
@@ -376,13 +399,17 @@ class IpqualityscoreConnector(BaseConnector):
         except Exception as e:
             err = self._get_error_message_from_exception(e)
             self.debug_print(f"Response from server is not a valid JSON {err}")
-            return action_result.set_status(phantom.APP_ERROR, "Response from server is not a valid JSON")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Response from server is not a valid JSON"
+            )
 
         if result.get("success"):
             status = result["message"]
             action_result.append_to_message(IPQUALITYSCORE_SERVICE_SUCCESS_MESSAGE)
         else:
-            return action_result.set_status(phantom.APP_ERROR, IPQUALITYSCORE_ERROR_MESSAGE_OBJECT_QUERIED)
+            return action_result.set_status(
+                phantom.APP_ERROR, IPQUALITYSCORE_ERROR_MESSAGE_OBJECT_QUERIED
+            )
         try:
             status_summary = {}
             if result["success"] is True:
@@ -425,7 +452,9 @@ class IpqualityscoreConnector(BaseConnector):
         action_result.add_debug_data({"response_text": query_res.text if query_res else ""})
         self.debug_print(f"status_code {query_res.status_code}")
         if query_res.status_code == 509:
-            return action_result.set_status(phantom.APP_ERROR, IPQUALITYSCORE_SERVER_ERROR_RATE_LIMIT)
+            return action_result.set_status(
+                phantom.APP_ERROR, IPQUALITYSCORE_SERVER_ERROR_RATE_LIMIT
+            )
         if query_res.status_code != 200:
             return action_result.set_status(
                 phantom.APP_ERROR,
@@ -436,13 +465,17 @@ class IpqualityscoreConnector(BaseConnector):
         except Exception as e:
             err = self._get_error_message_from_exception(e)
             self.debug_print(f"Response from server is not a valid JSON {err}")
-            return action_result.set_status(phantom.APP_ERROR, "Response from server is not a valid JSON")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Response from server is not a valid JSON"
+            )
 
         if result.get("success"):
             status = result["message"]
             action_result.append_to_message(IPQUALITYSCORE_SERVICE_SUCCESS_MESSAGE)
         else:
-            return action_result.set_status(phantom.APP_ERROR, IPQUALITYSCORE_ERROR_MESSAGE_OBJECT_QUERIED)
+            return action_result.set_status(
+                phantom.APP_ERROR, IPQUALITYSCORE_ERROR_MESSAGE_OBJECT_QUERIED
+            )
         try:
             status_summary = {}
             if result["success"] is True:
@@ -486,7 +519,9 @@ class IpqualityscoreConnector(BaseConnector):
         action_result.add_debug_data({"response_text": query_res.text if query_res else ""})
         self.debug_print(f"status_code {query_res.status_code}")
         if query_res.status_code == 509:
-            return action_result.set_status(phantom.APP_ERROR, IPQUALITYSCORE_SERVER_ERROR_RATE_LIMIT)
+            return action_result.set_status(
+                phantom.APP_ERROR, IPQUALITYSCORE_SERVER_ERROR_RATE_LIMIT
+            )
         if query_res.status_code != 200:
             return action_result.set_status(
                 phantom.APP_ERROR,
@@ -497,13 +532,17 @@ class IpqualityscoreConnector(BaseConnector):
         except Exception as e:
             err = self._get_error_message_from_exception(e)
             self.debug_print(f"Response from server is not a valid JSON {err}")
-            return action_result.set_status(phantom.APP_ERROR, "Response from server is not a valid JSON")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Response from server is not a valid JSON"
+            )
 
         if result.get("success"):
             status = result["message"]
             action_result.append_to_message(IPQUALITYSCORE_SERVICE_SUCCESS_MESSAGE)
         else:
-            return action_result.set_status(phantom.APP_ERROR, IPQUALITYSCORE_ERROR_MESSAGE_OBJECT_QUERIED)
+            return action_result.set_status(
+                phantom.APP_ERROR, IPQUALITYSCORE_ERROR_MESSAGE_OBJECT_QUERIED
+            )
         try:
             status_summary = {}
             if result["success"] is True:
