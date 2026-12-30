@@ -26,7 +26,7 @@ from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
 # Local imports
-from ipqualityscore_consts import *
+import ipqualityscore_consts as consts
 
 
 class IpqualityscoreConnector(BaseConnector):
@@ -36,15 +36,15 @@ class IpqualityscoreConnector(BaseConnector):
     def handle_action(self, param):
         result = None
         action_id = self.get_action_identifier()
-        if action_id == ACTION_ID_URL_CHECKER:
+        if action_id == consts.ACTION_ID_URL_CHECKER:
             result = self.check_url(param)
-        elif action_id == ACTION_ID_IP_REPUTATION:
+        elif action_id == consts.ACTION_ID_IP_REPUTATION:
             result = self.ip_reputation(param)
-        elif action_id == ACTION_ID_EMAIL_VALIDATION:
+        elif action_id == consts.ACTION_ID_EMAIL_VALIDATION:
             result = self.email_validation(param)
-        elif action_id == ACTION_ID_PHONE_VALIDATION:
+        elif action_id == consts.ACTION_ID_PHONE_VALIDATION:
             result = self.phone_validation(param)
-        elif action_id == ACTION_ID_DARK_WEB_LEAK:
+        elif action_id == consts.ACTION_ID_DARK_WEB_LEAK:
             result = self.darkwebleak(param)
         elif action_id == phantom.ACTION_ID_TEST_ASSET_CONNECTIVITY:
             result = self.test_asset_connectivity()
@@ -57,7 +57,7 @@ class IpqualityscoreConnector(BaseConnector):
         :return: error message
         """
         error_code = None
-        error_message = ERROR_MESSAGE_UNAVAILABLE
+        error_message = consts.ERROR_MESSAGE_UNAVAILABLE
         self.error_print("Error occurred.", e)
 
         try:
@@ -66,21 +66,21 @@ class IpqualityscoreConnector(BaseConnector):
                     error_code = e.args[0]
                     error_message = e.args[1]
                 elif len(e.args) == 1:
-                    error_code = ERROR_CODE_MESSAGE
+                    error_code = consts.ERROR_CODE_MESSAGE
                     error_message = e.args[0]
             else:
-                error_code = ERROR_CODE_MESSAGE
+                error_code = consts.ERROR_CODE_MESSAGE
         except:
-            error_code = ERROR_CODE_MESSAGE
+            error_code = consts.ERROR_CODE_MESSAGE
 
         try:
-            if error_code in ERROR_CODE_MESSAGE:
+            if error_code in consts.ERROR_CODE_MESSAGE:
                 error_text = f"Error Message: {error_message}"
             else:
                 error_text = f"Error Code: {error_code}. Error Message: {error_message}"
         except:
-            self.debug_print(PARSE_ERROR_MESSAGE)
-            error_text = PARSE_ERROR_MESSAGE
+            self.debug_print(consts.PARSE_ERROR_MESSAGE)
+            error_text = consts.PARSE_ERROR_MESSAGE
 
         return error_text
 
@@ -90,7 +90,7 @@ class IpqualityscoreConnector(BaseConnector):
                 if not float(parameter).is_integer():
                     return (
                         action_result.set_status(
-                            phantom.APP_ERROR, VALID_INTEGER_MESSAGE.format(key)
+                            phantom.APP_ERROR, consts.VALID_INTEGER_MESSAGE.format(key)
                         ),
                         None,
                     )
@@ -98,14 +98,16 @@ class IpqualityscoreConnector(BaseConnector):
                 parameter = int(parameter)
             except:
                 return (
-                    action_result.set_status(phantom.APP_ERROR, VALID_INTEGER_MESSAGE.format(key)),
+                    action_result.set_status(
+                        phantom.APP_ERROR, consts.VALID_INTEGER_MESSAGE.format(key)
+                    ),
                     None,
                 )
 
             if parameter < 0:
                 return (
                     action_result.set_status(
-                        phantom.APP_ERROR, NON_NEGATIVE_INTEGER_MESSAGE.format(key)
+                        phantom.APP_ERROR, consts.NON_NEGATIVE_INTEGER_MESSAGE.format(key)
                     ),
                     None,
                 )
@@ -114,34 +116,36 @@ class IpqualityscoreConnector(BaseConnector):
 
     def _validate_email(self, action_result, parameter):
         if parameter is not None:
-            if not re.fullmatch(EMAIL_REG, str(parameter)):
+            if not re.fullmatch(consts.EMAIL_REG, str(parameter)):
                 return (
-                    action_result.set_status(phantom.APP_ERROR, EMAIL_FORMAT_ERROR_MESSAGE),
+                    action_result.set_status(phantom.APP_ERROR, consts.EMAIL_FORMAT_ERROR_MESSAGE),
                     None,
                 )
         return phantom.APP_SUCCESS, parameter
 
     def test_asset_connectivity(self):
-        self.save_progress(IPQUALITYSCORE_MESSAGE_CONNECTIVITY)
+        self.save_progress(consts.IPQUALITYSCORE_MESSAGE_CONNECTIVITY)
         try:
             # nosemgrep: python.requests.best-practice.use-timeout.use-timeout
-            response = requests.get(IPQUALITYSCORE_API_TEST, headers=self._get_auth_headers())
+            response = requests.get(
+                consts.IPQUALITYSCORE_API_TEST, headers=self._get_auth_headers()
+            )
             # python.requests.best-practice.use-timeout.use-timeout
         except Exception as e:
             err = self._get_error_message_from_exception(e)
             self.debug_print(f"test_asset_connectivity: {err}")
-            err_message = f"{IPQUALITYSCORE_ERROR_CONNECTIVITY_TEST}. {IPQUALITYSCORE_MESSAGE_CHECK_CONNECTIVITY}. Error Occurred: {err}"
+            err_message = f"{consts.IPQUALITYSCORE_ERROR_CONNECTIVITY_TEST}. {consts.IPQUALITYSCORE_MESSAGE_CHECK_CONNECTIVITY}. Error Occurred: {err}"
             return self.set_status(phantom.APP_ERROR, err_message)
 
         if response.status_code == 509:
-            self.save_progress(IPQUALITYSCORE_SERVER_ERROR_RATE_LIMIT)
-            self.save_progress(IPQUALITYSCORE_ERROR_CONNECTIVITY_TEST)
+            self.save_progress(consts.IPQUALITYSCORE_SERVER_ERROR_RATE_LIMIT)
+            self.save_progress(consts.IPQUALITYSCORE_ERROR_CONNECTIVITY_TEST)
             return self.set_status(phantom.APP_ERROR)
         if response.status_code != 200:
             self.save_progress(
-                f"{IPQUALITYSCORE_SERVER_RETURNED_ERROR_CODE.format(code=response.status_code)}. {IPQUALITYSCORE_MESSAGE_CHECK_CONNECTIVITY}"
+                f"{consts.IPQUALITYSCORE_SERVER_RETURNED_ERROR_CODE.format(code=response.status_code)}. {consts.IPQUALITYSCORE_MESSAGE_CHECK_CONNECTIVITY}"
             )
-            self.save_progress(IPQUALITYSCORE_ERROR_CONNECTIVITY_TEST)
+            self.save_progress(consts.IPQUALITYSCORE_ERROR_CONNECTIVITY_TEST)
             return self.set_status(phantom.APP_ERROR)
 
         try:
@@ -150,14 +154,14 @@ class IpqualityscoreConnector(BaseConnector):
             err = self._get_error_message_from_exception(e)
             self.debug_print(f"Response from server is not a valid JSON {err}")
             self.save_progress("Response from server is not a valid JSON")
-            self.save_progress(IPQUALITYSCORE_ERROR_CONNECTIVITY_TEST)
+            self.save_progress(consts.IPQUALITYSCORE_ERROR_CONNECTIVITY_TEST)
             return self.set_status(phantom.APP_ERROR)
 
         if result.get("success"):
-            self.save_progress(IPQUALITYSCORE_SUCCESS_CONNECTIVITY_TEST)
+            self.save_progress(consts.IPQUALITYSCORE_SUCCESS_CONNECTIVITY_TEST)
             return self.set_status(phantom.APP_SUCCESS)
 
-        self.save_progress(IPQUALITYSCORE_ERROR_CONNECTIVITY_TEST)
+        self.save_progress(consts.IPQUALITYSCORE_ERROR_CONNECTIVITY_TEST)
         return self.set_status(phantom.APP_ERROR)
 
     def _get_auth_headers(self):
@@ -165,17 +169,17 @@ class IpqualityscoreConnector(BaseConnector):
 
     def create_req_url(self, urltype, param):
         if urltype == "url":
-            req_url = IPQUALITYSCORE_API_URL_CHECKER.format(
+            req_url = consts.IPQUALITYSCORE_API_URL_CHECKER.format(
                 url=urllib.parse.quote_plus(param["url"])
             )
         elif urltype == "ip":
-            req_url = IPQUALITYSCORE_API_IP_REPUTATION.format(ip=param["ip"])
+            req_url = consts.IPQUALITYSCORE_API_IP_REPUTATION.format(ip=param["ip"])
         elif urltype == "email":
-            req_url = IPQUALITYSCORE_API_EMAIL_VALIDATION.format(email=param["email"])
+            req_url = consts.IPQUALITYSCORE_API_EMAIL_VALIDATION.format(email=param["email"])
         elif urltype == "phone":
-            req_url = IPQUALITYSCORE_API_PHONE_VALIDATION.format(phone=param["phone"])
+            req_url = consts.IPQUALITYSCORE_API_PHONE_VALIDATION.format(phone=param["phone"])
         elif urltype == "darkwebleak":
-            req_url = IPQUALITYSCORE_API_DARKWEBLEAK.format(
+            req_url = consts.IPQUALITYSCORE_API_DARKWEBLEAK.format(
                 type=param["type"],
                 data=urllib.parse.quote_plus(param["value"]),
             )
@@ -205,11 +209,13 @@ class IpqualityscoreConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
         summary = action_result.update_summary({})
 
-        ret_val, _ = self._validate_integer(action_result, param.get("strictness"), STRICTNESS_KEY)
+        ret_val, _ = self._validate_integer(
+            action_result, param.get("strictness"), consts.STRICTNESS_KEY
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        self.save_progress(IPQUALITYSCORE_MESSAGE_QUERY_URL, query_url=param["url"])
+        self.save_progress(consts.IPQUALITYSCORE_MESSAGE_QUERY_URL, query_url=param["url"])
         try:
             req_url = self.create_req_url("url", param)
             query_res = requests.get(
@@ -220,19 +226,19 @@ class IpqualityscoreConnector(BaseConnector):
             self.debug_print(f"check_url: {err}")
             return action_result.set_status(
                 phantom.APP_ERROR,
-                f"{IPQUALITYSCORE_SERVER_CONNECTIVITY_ERROR}{err}",
+                f"{consts.IPQUALITYSCORE_SERVER_CONNECTIVITY_ERROR}{err}",
             )
 
         action_result.add_debug_data({"response_text": query_res.text if query_res else ""})
         self.debug_print(f"status_code {query_res.status_code}")
         if query_res.status_code == 509:
             return action_result.set_status(
-                phantom.APP_ERROR, IPQUALITYSCORE_SERVER_ERROR_RATE_LIMIT
+                phantom.APP_ERROR, consts.IPQUALITYSCORE_SERVER_ERROR_RATE_LIMIT
             )
         if query_res.status_code != 200:
             return action_result.set_status(
                 phantom.APP_ERROR,
-                IPQUALITYSCORE_SERVER_RETURNED_ERROR_CODE.format(code=query_res.status_code),
+                consts.IPQUALITYSCORE_SERVER_RETURNED_ERROR_CODE.format(code=query_res.status_code),
             )
         try:
             result = query_res.json()
@@ -246,13 +252,13 @@ class IpqualityscoreConnector(BaseConnector):
         if "status_code" in result:
             if result["status_code"] == 200:
                 status = result["message"]
-                action_result.append_to_message(IPQUALITYSCORE_SERVICE_SUCCESS_MESSAGE)
+                action_result.append_to_message(consts.IPQUALITYSCORE_SERVICE_SUCCESS_MESSAGE)
             else:
                 status = result["message"]
                 action_result.append_to_message("URL is unreachable")
         else:
             return action_result.set_status(
-                phantom.APP_ERROR, IPQUALITYSCORE_ERROR_MESSAGE_OBJECT_QUERIED
+                phantom.APP_ERROR, consts.IPQUALITYSCORE_ERROR_MESSAGE_OBJECT_QUERIED
             )
 
         try:
@@ -278,19 +284,21 @@ class IpqualityscoreConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
         summary = action_result.update_summary({})
 
-        ret_val, _ = self._validate_integer(action_result, param.get("strictness"), STRICTNESS_KEY)
+        ret_val, _ = self._validate_integer(
+            action_result, param.get("strictness"), consts.STRICTNESS_KEY
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         ret_val, _ = self._validate_integer(
             action_result,
             param.get("transaction_strictness"),
-            TRANSACTION_STRICTNESS_KEY,
+            consts.TRANSACTION_STRICTNESS_KEY,
         )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        self.save_progress(IPQUALITYSCORE_MESSAGE_QUERY_URL, query_ip=param["ip"])
+        self.save_progress(consts.IPQUALITYSCORE_MESSAGE_QUERY_URL, query_ip=param["ip"])
         try:
             req_url = self.create_req_url("ip", param)
             query_res = requests.get(
@@ -301,19 +309,19 @@ class IpqualityscoreConnector(BaseConnector):
             self.debug_print(f"ip_reputation: {err}")
             return action_result.set_status(
                 phantom.APP_ERROR,
-                f"{IPQUALITYSCORE_SERVER_CONNECTIVITY_ERROR}{err}",
+                f"{consts.IPQUALITYSCORE_SERVER_CONNECTIVITY_ERROR}{err}",
             )
 
         action_result.add_debug_data({"response_text": query_res.text if query_res else ""})
         self.debug_print(f"status_code {query_res.status_code}")
         if query_res.status_code == 509:
             return action_result.set_status(
-                phantom.APP_ERROR, IPQUALITYSCORE_SERVER_ERROR_RATE_LIMIT
+                phantom.APP_ERROR, consts.IPQUALITYSCORE_SERVER_ERROR_RATE_LIMIT
             )
         if query_res.status_code != 200:
             return action_result.set_status(
                 phantom.APP_ERROR,
-                IPQUALITYSCORE_SERVER_RETURNED_ERROR_CODE.format(code=query_res.status_code),
+                consts.IPQUALITYSCORE_SERVER_RETURNED_ERROR_CODE.format(code=query_res.status_code),
             )
         try:
             result = query_res.json()
@@ -326,10 +334,10 @@ class IpqualityscoreConnector(BaseConnector):
 
         if result.get("success"):
             status = result["message"]
-            action_result.append_to_message(IPQUALITYSCORE_SERVICE_SUCCESS_MESSAGE)
+            action_result.append_to_message(consts.IPQUALITYSCORE_SERVICE_SUCCESS_MESSAGE)
         else:
             return action_result.set_status(
-                phantom.APP_ERROR, IPQUALITYSCORE_ERROR_MESSAGE_OBJECT_QUERIED
+                phantom.APP_ERROR, consts.IPQUALITYSCORE_ERROR_MESSAGE_OBJECT_QUERIED
             )
 
         try:
@@ -355,21 +363,23 @@ class IpqualityscoreConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
         summary = action_result.update_summary({})
 
-        ret_val, _ = self._validate_integer(action_result, param.get("timeout"), TIMEOUT_KEY)
-        if phantom.is_fail(ret_val):
-            return action_result.get_status()
-
-        ret_val, _ = self._validate_integer(action_result, param.get("strictness"), STRICTNESS_KEY)
+        ret_val, _ = self._validate_integer(action_result, param.get("timeout"), consts.TIMEOUT_KEY)
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         ret_val, _ = self._validate_integer(
-            action_result, param.get("abuse_strictness"), ABUSE_STRICTNESS_KEY
+            action_result, param.get("strictness"), consts.STRICTNESS_KEY
         )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        self.save_progress(IPQUALITYSCORE_MESSAGE_QUERY_URL, query_ip=param["email"])
+        ret_val, _ = self._validate_integer(
+            action_result, param.get("abuse_strictness"), consts.ABUSE_STRICTNESS_KEY
+        )
+        if phantom.is_fail(ret_val):
+            return action_result.get_status()
+
+        self.save_progress(consts.IPQUALITYSCORE_MESSAGE_QUERY_URL, query_ip=param["email"])
         try:
             req_url = self.create_req_url("email", param)
             query_res = requests.get(
@@ -380,19 +390,19 @@ class IpqualityscoreConnector(BaseConnector):
             self.debug_print(f"ip_reputation: {err}")
             return action_result.set_status(
                 phantom.APP_ERROR,
-                f"{IPQUALITYSCORE_SERVER_CONNECTIVITY_ERROR}{err}",
+                f"{consts.IPQUALITYSCORE_SERVER_CONNECTIVITY_ERROR}{err}",
             )
 
         action_result.add_debug_data({"response_text": query_res.text if query_res else ""})
         self.debug_print(f"status_code {query_res.status_code}")
         if query_res.status_code == 509:
             return action_result.set_status(
-                phantom.APP_ERROR, IPQUALITYSCORE_SERVER_ERROR_RATE_LIMIT
+                phantom.APP_ERROR, consts.IPQUALITYSCORE_SERVER_ERROR_RATE_LIMIT
             )
         if query_res.status_code != 200:
             return action_result.set_status(
                 phantom.APP_ERROR,
-                IPQUALITYSCORE_SERVER_RETURNED_ERROR_CODE.format(code=query_res.status_code),
+                consts.IPQUALITYSCORE_SERVER_RETURNED_ERROR_CODE.format(code=query_res.status_code),
             )
         try:
             result = query_res.json()
@@ -405,10 +415,10 @@ class IpqualityscoreConnector(BaseConnector):
 
         if result.get("success"):
             status = result["message"]
-            action_result.append_to_message(IPQUALITYSCORE_SERVICE_SUCCESS_MESSAGE)
+            action_result.append_to_message(consts.IPQUALITYSCORE_SERVICE_SUCCESS_MESSAGE)
         else:
             return action_result.set_status(
-                phantom.APP_ERROR, IPQUALITYSCORE_ERROR_MESSAGE_OBJECT_QUERIED
+                phantom.APP_ERROR, consts.IPQUALITYSCORE_ERROR_MESSAGE_OBJECT_QUERIED
             )
         try:
             status_summary = {}
@@ -431,11 +441,13 @@ class IpqualityscoreConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
         summary = action_result.update_summary({})
 
-        ret_val, _ = self._validate_integer(action_result, param.get("strictness"), STRICTNESS_KEY)
+        ret_val, _ = self._validate_integer(
+            action_result, param.get("strictness"), consts.STRICTNESS_KEY
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        self.save_progress(IPQUALITYSCORE_MESSAGE_QUERY_URL, query_ip=param["phone"])
+        self.save_progress(consts.IPQUALITYSCORE_MESSAGE_QUERY_URL, query_ip=param["phone"])
         try:
             req_url = self.create_req_url("phone", param)
             query_res = requests.get(
@@ -446,19 +458,19 @@ class IpqualityscoreConnector(BaseConnector):
             self.debug_print(f"phone_validation: {err}")
             return action_result.set_status(
                 phantom.APP_ERROR,
-                f"{IPQUALITYSCORE_SERVER_CONNECTIVITY_ERROR}{err}",
+                f"{consts.IPQUALITYSCORE_SERVER_CONNECTIVITY_ERROR}{err}",
             )
 
         action_result.add_debug_data({"response_text": query_res.text if query_res else ""})
         self.debug_print(f"status_code {query_res.status_code}")
         if query_res.status_code == 509:
             return action_result.set_status(
-                phantom.APP_ERROR, IPQUALITYSCORE_SERVER_ERROR_RATE_LIMIT
+                phantom.APP_ERROR, consts.IPQUALITYSCORE_SERVER_ERROR_RATE_LIMIT
             )
         if query_res.status_code != 200:
             return action_result.set_status(
                 phantom.APP_ERROR,
-                IPQUALITYSCORE_SERVER_RETURNED_ERROR_CODE.format(code=query_res.status_code),
+                consts.IPQUALITYSCORE_SERVER_RETURNED_ERROR_CODE.format(code=query_res.status_code),
             )
         try:
             result = query_res.json()
@@ -471,10 +483,10 @@ class IpqualityscoreConnector(BaseConnector):
 
         if result.get("success"):
             status = result["message"]
-            action_result.append_to_message(IPQUALITYSCORE_SERVICE_SUCCESS_MESSAGE)
+            action_result.append_to_message(consts.IPQUALITYSCORE_SERVICE_SUCCESS_MESSAGE)
         else:
             return action_result.set_status(
-                phantom.APP_ERROR, IPQUALITYSCORE_ERROR_MESSAGE_OBJECT_QUERIED
+                phantom.APP_ERROR, consts.IPQUALITYSCORE_ERROR_MESSAGE_OBJECT_QUERIED
             )
         try:
             status_summary = {}
@@ -502,7 +514,7 @@ class IpqualityscoreConnector(BaseConnector):
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
 
-        self.save_progress(IPQUALITYSCORE_MESSAGE_QUERY_URL, query_ip=param["type"])
+        self.save_progress(consts.IPQUALITYSCORE_MESSAGE_QUERY_URL, query_ip=param["type"])
         try:
             req_url = self.create_req_url("darkwebleak", param)
             query_res = requests.get(
@@ -513,19 +525,19 @@ class IpqualityscoreConnector(BaseConnector):
             self.debug_print(f"darkwebleak_api: {err}")
             return action_result.set_status(
                 phantom.APP_ERROR,
-                f"{IPQUALITYSCORE_SERVER_CONNECTIVITY_ERROR}{err}",
+                f"{consts.IPQUALITYSCORE_SERVER_CONNECTIVITY_ERROR}{err}",
             )
 
         action_result.add_debug_data({"response_text": query_res.text if query_res else ""})
         self.debug_print(f"status_code {query_res.status_code}")
         if query_res.status_code == 509:
             return action_result.set_status(
-                phantom.APP_ERROR, IPQUALITYSCORE_SERVER_ERROR_RATE_LIMIT
+                phantom.APP_ERROR, consts.IPQUALITYSCORE_SERVER_ERROR_RATE_LIMIT
             )
         if query_res.status_code != 200:
             return action_result.set_status(
                 phantom.APP_ERROR,
-                IPQUALITYSCORE_SERVER_RETURNED_ERROR_CODE.format(code=query_res.status_code),
+                consts.IPQUALITYSCORE_SERVER_RETURNED_ERROR_CODE.format(code=query_res.status_code),
             )
         try:
             result = query_res.json()
@@ -538,10 +550,10 @@ class IpqualityscoreConnector(BaseConnector):
 
         if result.get("success"):
             status = result["message"]
-            action_result.append_to_message(IPQUALITYSCORE_SERVICE_SUCCESS_MESSAGE)
+            action_result.append_to_message(consts.IPQUALITYSCORE_SERVICE_SUCCESS_MESSAGE)
         else:
             return action_result.set_status(
-                phantom.APP_ERROR, IPQUALITYSCORE_ERROR_MESSAGE_OBJECT_QUERIED
+                phantom.APP_ERROR, consts.IPQUALITYSCORE_ERROR_MESSAGE_OBJECT_QUERIED
             )
         try:
             status_summary = {}
@@ -602,7 +614,7 @@ if __name__ == "__main__":
             r = requests.get(
                 BaseConnector._get_phantom_base_url() + "login",
                 verify=verify,
-                timeout=IPQUALITYSCORE_DEFAULT_TIMEOUT,
+                timeout=consts.IPQUALITYSCORE_DEFAULT_TIMEOUT,
             )
             csrftoken = r.cookies["csrftoken"]
 
@@ -621,7 +633,7 @@ if __name__ == "__main__":
                 verify=verify,
                 data=data,
                 headers=headers,
-                timeout=IPQUALITYSCORE_DEFAULT_TIMEOUT,
+                timeout=consts.IPQUALITYSCORE_DEFAULT_TIMEOUT,
             )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
