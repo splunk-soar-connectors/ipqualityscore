@@ -1,7 +1,7 @@
 # IPQualityScore
 
 Publisher: IPQualityScore <br>
-Connector Version: 1.2.2 <br>
+Connector Version: 1.3.0 <br>
 Product Vendor: IPQualityScore <br>
 Product Name: IPQualityScore <br>
 Minimum Product Version: 6.3.0
