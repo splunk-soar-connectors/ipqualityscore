@@ -4,7 +4,7 @@ Publisher: IPQualityScore <br>
 Connector Version: 1.3.0 <br>
 Product Vendor: IPQualityScore <br>
 Product Name: IPQualityScore <br>
-Minimum Product Version: 6.3.0
+Minimum Product Version: 7.0.0
 
 This app implements IP, URL and Email investigative capabilities utilizing IPQualityScore
 
