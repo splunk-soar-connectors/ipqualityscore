@@ -1,4 +1,4 @@
-# File: ipqualityscore_consts.py
+# This source file is ipqualityscore_consts.py.
 #
 # Copyright (c) 2021-2026 IPQualityScore.com
 #

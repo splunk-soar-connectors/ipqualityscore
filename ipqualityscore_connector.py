@@ -1,4 +1,4 @@
-# File: ipqualityscore_connector.py
+# This source file is ipqualityscore_connector.py.
 #
 # Copyright (c) 2021-2026 IPQualityScore.com
 #
@@ -126,7 +126,7 @@ class IpqualityscoreConnector(BaseConnector):
     def test_asset_connectivity(self):
         self.save_progress(consts.IPQUALITYSCORE_MESSAGE_CONNECTIVITY)
         try:
-            # nosemgrep: python.requests.best-practice.use-timeout.use-timeout
+            # nosemgrep: python.requests.best-practice.use-timeout.use-timeout  # noqa: ERA001
             response = requests.get(
                 consts.IPQUALITYSCORE_API_TEST, headers=self._get_auth_headers()
             )
