@@ -70,7 +70,7 @@ class IpqualityscoreConnector(BaseConnector):
                     error_message = e.args[0]
             else:
                 error_code = consts.ERROR_CODE_MESSAGE
-        except:
+        except BaseException:
             error_code = consts.ERROR_CODE_MESSAGE
 
         try:
@@ -78,7 +78,7 @@ class IpqualityscoreConnector(BaseConnector):
                 error_text = f"Error Message: {error_message}"
             else:
                 error_text = f"Error Code: {error_code}. Error Message: {error_message}"
-        except:
+        except BaseException:
             self.debug_print(consts.PARSE_ERROR_MESSAGE)
             error_text = consts.PARSE_ERROR_MESSAGE
 
@@ -96,7 +96,7 @@ class IpqualityscoreConnector(BaseConnector):
                     )
 
                 parameter = int(parameter)
-            except:
+            except BaseException:
                 return (
                     action_result.set_status(
                         phantom.APP_ERROR, consts.VALID_INTEGER_MESSAGE.format(key)
